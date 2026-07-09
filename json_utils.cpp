@@ -27,7 +27,7 @@ nlohmann::json habits_to_json(pqxx::result& result) {
         nlohmann::json habit;
         habit["id"] = row["id"].as<int>();
         habit["user_id"] = row["user_id"].as<int>();
-        habit["habit_name"] = row["name"].as<std::string>();
+        habit["name"] = row["name"].as<std::string>();
         habit["start_date"] = row["start_date"].as<std::string>();
         habits.push_back(habit);
     }
@@ -40,7 +40,7 @@ nlohmann::json habit_to_json(pqxx::result& result) {
         auto row = result[0];
         habit["id"] = row["id"].as<int>();
         habit["user_id"] = row["user_id"].as<int>();
-        habit["habit_name"] = row["name"].as<std::string>();
+        habit["name"] = row["name"].as<std::string>();
         habit["start_date"] = row["start_date"].as<std::string>();
     }
     return habit;

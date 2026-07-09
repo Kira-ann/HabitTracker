@@ -11,7 +11,8 @@ std::string get_db_connection_string() {
         " user=" + std::string(std::getenv("DB_USER")) +
         " password=" + std::string(std::getenv("DB_PASSWORD")) +
         " host=" + std::string(std::getenv("DB_HOST")) +
-        " port=" + std::string(std::getenv("DB_PORT"));
+        " port=" + std::string(std::getenv("DB_PORT"))  +
+        " client_encoding=UTF8";
 }
 
 int main(){
