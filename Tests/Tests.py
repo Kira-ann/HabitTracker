@@ -30,7 +30,6 @@ class TestForUsers:
 
         data = [OnePerson(**item) for item in response.json()]
         assert isinstance(data, list)
-        print(len(data))
 
         for user in data:
             assert isinstance(user, OnePerson)
@@ -95,17 +94,27 @@ class TestForUsers:
         response = requests.post(USERS, json=body)
         assert response.status_code == 400 or response.status_code == 409
 
-
-
 class TestForHabits:
 
-    def test_get_user_habits(self, created_users):
-        user_id = 1
+    @pytest.fixture(scope="class")
+    @classmethod
+    def test_user_for_habits(cls):
+        response = requests.post(USERS, json={"username": "habits_test_user"})
+        assert response.status_code == 201
+        user_id = response.json()["id"]
+
+        yield user_id
+
+        url = delete_user("habits_test_user")
+        requests.delete(url)
+
+    def test_get_user_habits(self, created_users, test_user_for_habits):
+        user_id = test_user_for_habits
 
         habits_data = [
-            {"user_id": 1, "name": "Morning Run", "start_date": "2026-07-01"},
-            {"user_id": 1, "name": "Read Books", "start_date": "2026-07-01"},
-            {"user_id": 1, "name": "Meditation", "start_date": "2026-07-01"}
+            {"user_id": user_id, "name": "Morning Run", "start_date": "2026-07-01"},
+            {"user_id": user_id, "name": "Read Books", "start_date": "2026-07-01"},
+            {"user_id": user_id, "name": "Meditation", "start_date": "2026-07-01"}
         ]
 
         created = []
@@ -134,8 +143,8 @@ class TestForHabits:
             url = delete_habit(habit["id"])
             requests.delete(url)
 
-    def test_create_habit(self, habit_body):
-        body = habit_body()
+    def test_create_habit(self, habit_body, test_user_for_habits):
+        body = habit_body(user_id=test_user_for_habits)
         response = requests.post(HABITS, json=body)
         assert response.status_code == 201
         assert response.headers.get("Content-Type") == "application/json"
@@ -150,8 +159,8 @@ class TestForHabits:
         delete_response = requests.delete(url)
         assert delete_response.status_code == 200
 
-    def test_create_habit_with_custom_name(self, habit_body):
-        body = habit_body(name="Custom Habit Name")
+    def test_create_habit_with_custom_name(self, habit_body, test_user_for_habits):
+        body = habit_body(user_id=test_user_for_habits, name="Custom Habit Name")
         response = requests.post(HABITS, json=body)
         assert response.status_code == 201
 
@@ -201,8 +210,18 @@ class TestForHabits:
 
 class TestForEntries:
 
-    def test_get_habit_entries(self):
-        habit_body = {"user_id": 1, "name": "Entries Test Habit", "start_date": "2026-07-01"}
+    @pytest.fixture(scope="class")
+    @classmethod
+    def test_user(cls):
+        response = requests.post(USERS, json={"username": "entries_test_user"})
+        assert response.status_code == 201
+        user_id = response.json()["id"]
+        yield user_id
+        url = delete_user("entries_test_user")
+        requests.delete(url)
+
+    def test_get_habit_entries(self, test_user):
+        habit_body = {"user_id": test_user, "name": "Entries Test Habit", "start_date": "2026-07-01"}
         habit_response = requests.post(HABITS, json=habit_body)
         assert habit_response.status_code == 201
         habit = Habit(**habit_response.json())
@@ -226,8 +245,8 @@ class TestForEntries:
         delete_habit_url = delete_habit(habit_id)
         requests.delete(delete_habit_url)
 
-    def test_create_habit_entry(self):
-        habit_body = {"user_id": 1, "name": "Create Entry Test", "start_date": "2026-07-01"}
+    def test_create_habit_entry(self, test_user):
+        habit_body = {"user_id": test_user, "name": "Create Entry Test", "start_date": "2026-07-01"}
         habit_response = requests.post(HABITS, json=habit_body)
         assert habit_response.status_code == 201
         habit = Habit(**habit_response.json())
@@ -245,8 +264,8 @@ class TestForEntries:
         delete_habit_url = delete_habit(habit_id)
         requests.delete(delete_habit_url)
 
-    def test_toggle_habit_entry(self):
-        habit_body = {"user_id": 1, "name": "Toggle Entry Test", "start_date": "2026-07-01"}
+    def test_toggle_habit_entry(self, test_user):
+        habit_body = {"user_id": test_user, "name": "Toggle Entry Test", "start_date": "2026-07-01"}
         habit_response = requests.post(HABITS, json=habit_body)
         assert habit_response.status_code == 201
         habit = Habit(**habit_response.json())
@@ -272,8 +291,8 @@ class TestForEntries:
         response = requests.post(habit_entries(99999), json=entry_data)
         assert response.status_code in (400, 404)
 
-    def test_create_entry_missing_date(self):
-        habit_body = {"user_id": 1, "name": "Missing Date Test", "start_date": "2026-07-01"}
+    def test_create_entry_missing_date(self, test_user):
+        habit_body = {"user_id": test_user, "name": "Missing Date Test", "start_date": "2026-07-01"}
         habit_response = requests.post(HABITS, json=habit_body)
         assert habit_response.status_code == 201
         habit = Habit(**habit_response.json())

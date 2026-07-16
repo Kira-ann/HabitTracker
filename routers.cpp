@@ -1,3 +1,4 @@
+#define CPPHTTPLIB_USE_STD_REGEX 0
 #include <httplib.h>
 #include <pqxx/pqxx>
 #include "database.h"

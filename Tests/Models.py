@@ -1,8 +1,5 @@
 from pydantic import BaseModel, Field
 
-class AllUsers(BaseModel):
-    users: list[OnePerson]
-
 class OnePerson(BaseModel):
     id: int = Field(ge=1)
     username: str = Field(min_length=1)

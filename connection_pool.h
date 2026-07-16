@@ -5,6 +5,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <string>
+#include <functional>
 
 class ConnectionPool {
 public:

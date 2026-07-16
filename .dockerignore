@@ -1,0 +1,8 @@
+build/
+.git/
+.idea/
+.vscode/
+.venv/
+.pytest_cache/
+.env
+*.log

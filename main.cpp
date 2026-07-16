@@ -7,11 +7,21 @@
 #include "routers.h"
 
 std::string get_db_connection_string() {
-    return "dbname=" + std::string(std::getenv("DB_NAME")) +
-        " user=" + std::string(std::getenv("DB_USER")) +
-        " password=" + std::string(std::getenv("DB_PASSWORD")) +
-        " host=" + std::string(std::getenv("DB_HOST")) +
-        " port=" + std::string(std::getenv("DB_PORT"))  +
+    const char* db_name = std::getenv("DB_NAME");
+    const char* db_user = std::getenv("DB_USER");
+    const char* db_password = std::getenv("DB_PASSWORD");
+    const char* db_host = std::getenv("DB_HOST");
+    const char* db_port = std::getenv("DB_PORT");
+
+    if (!db_name || !db_user || !db_password || !db_host || !db_port) {
+        throw std::runtime_error("Missing required environment variables!");
+    }
+
+    return "dbname=" + std::string(db_name) +
+        " user=" + std::string(db_user) +
+        " password=" + std::string(db_password) +
+        " host=" + std::string(db_host) +
+        " port=" + std::string(db_port) +
         " client_encoding=UTF8";
 }
 
